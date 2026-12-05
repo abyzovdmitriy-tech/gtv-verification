@@ -16,6 +16,11 @@
 | `gtv_lattice_dynamics.py` | Решёточная динамика: дисперсия С75, досветовость, анизотропия v_гр (находка ×2 в С103), симплектика С125, массивные намотки С104 |
 | `gtv_ane.py` | g−2 электрона: башня КЭД до 5 петель (АКНН-2019), бюджет цифр, арбитраж источников α, механика двери D20 (С141–С143) |
 
+
+git add gtv_ane.py README.md G_T_V_5.6.6_S134_epsilon.docx reestr_izmeneniy_v4_S134_epsilon.md
+git commit -m "release: corpus 5.6.6 — S134 ansat 99.4% closed, epsilon two branches (T8), registry v4"
+git push
+
 ## Запуск
 
 ```bash
