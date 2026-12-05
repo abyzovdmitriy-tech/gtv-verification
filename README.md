@@ -21,6 +21,11 @@ git add gtv_ane.py README.md G_T_V_5.6.6_S134_epsilon.docx reestr_izmeneniy_v4_S
 git commit -m "release: corpus 5.6.6 — S134 ansat 99.4% closed, epsilon two branches (T8), registry v4"
 git push
 
+git add gtv_ane.py
+git commit -m "gtv_ane v1.4: T9 hop between hexagons — transit phase budget, motion quantum, split shares; fix v6 background formula"
+git push
+
+
 ## Запуск
 
 ```bash
