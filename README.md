@@ -17,6 +17,10 @@
 git add README.md gtv_ane.py
 git commit -m "docs: add gtv_ane.py to package list; add QED tower script (S141-S143)"
 git push
+git add README.md gtv_ane.py G_T_V_5.6.5_S141_D20.docx reestr_izmeneniy_v3_S141_D20.md
+git commit -m "release: corpus 5.6.5 — S141 via D20 door (S30<->S130, T7), registry v3"
+git push
+
 
 
 
