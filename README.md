@@ -54,6 +54,11 @@
 - Двухпетлевая сумма С75 (вопрос №2);
 - Допущение равномерного деления из оператора С130.
 
+- git add README.md G_T_V_5.6.9_chistovik.docx
+git commit -m "README: status v29 — numeric tower closed (D.9, C75/C142, C130 uniformity, drift 22921); registries v9-v29"
+git push
+
+
 ## Лицензия
 
 MIT. См. [LICENSE](LICENSE).
