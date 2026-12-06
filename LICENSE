@@ -1,21 +1,20 @@
-MIT License
 
-Copyright (c) 2026 Dmitriy Abyzov (abyzovdmitry-tech)
+# Файл 3: `reestr_izmeneniy_v32.md`
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+```markdown
+# Реестр изменений v32 — тест «вывод масс из геометрии» (2026-12-06, десятая сессия)
 
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
+| № | Секция | Тип | Содержание | Верификация | Статус |
+|---|---|---|---|---|---|
+| 57 | С143 | отсечение | Прямой тест «вывод масс из геометрии» с калибровкой. Якоря CODATA: m_μ/m_e = 206,768282988; m_τ/m_e = 3477,228280; m_τ/m_μ = 16,817029. Базис скана — 40 чисел корпуса, впервые включены счётчики контуров: L = 3 — 32 петли, L = 4 — 51, L = 6 — 16 (99 базовых состояний), 231 фермионная/254 бозонные, 485 устойчивых из 11 747 (и простые факторы 11, 17, 127). Мультипликативно-аддитивный скан 812 000 форм: 0 попаданий в калиброванном окне 10⁻⁵ при ожидании ~32 случайных (скан консервативен) | скан в контейнере, калибровка шума | отсечено |
+| 58 | С143 | отсечение | Дополнительные каналы: (а) CF-приближения 2688/13 (r_μ, промах 4,6·10⁻⁶) и 3952/235 (r_τμ, 4,6·10⁻⁷) — чисел 2688, 3952 в корпусе нет; 2688 = 32·84 — пост-хок со свободным параметром; (б) λ-механика m = k·v·λ^p: log₂k = 24,29/31,98/36,06 — лестницы нет, кандидат 2³² для μ промахивается на 1,1% (порог «сшито» 0,1%); (в) прямая гипотеза «масса ∝ счёт контуров»: отношения 1,59/2,0/3,2 против 207/16,8/3477 — разрыв на два порядка, λ-компенсация не строится | CF-анализ, численная проверка | отсечено |
+| 59 | С143 | калибр | Внешний ориентир: соотношение Коиде Q = (Σm)/(Σ√m)² = 0,6666605 — расхождение с 2/3 6,2·10⁻⁶; прогноз m_τ из m_e, m_μ при Q = 2/3: 1776,969 МэВ против опыта 1776,86 (промах 6·10⁻⁵) — уровень точности «хорошей» структурной зависимости в секторе заряженных лептонов; в корпусе не упоминается, статус — внешний факт, не вывод. Скан корпуса не даёт даже уровня 10⁻⁵ — планка не достигнута никакой счётной структурой | численная проверка, литература | зафиксировано (внешний ориентир) |
+| 60 | С143 | статус | Итог v32: счётная генерация масс отсечена с калибровкой; массы заряженных лептонов — зона честного незнания, доступная только нетривиальному механизму (динамика якорей), не счётчикам конвейера. С143 окончательно: масс-зависимые вклады верифицированы извне (Эленда, 7/7, v31), генерация масс — отсечена (v16, v32) | — | отсечено / зона незнания |
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+## Примечания
+
+1. Патч внесён в чистовик: тело С143 (полная отчётность), аннотация (запись десятой сессии, «Реестры v9–v32»),
+   Приложение C (краткая правка у пули С143), реестровая строка и таблица реестра (статус дополнен).
+2. Скрипт gtv_ane.py: блок «Вывод масс (v32)» в docstring С143; изменений логики нет; прогон 0 FAIL.
+3. Счётчики корпуса не менялись: 144 следствия, 107 формulas, 32 отсечения (отсечение v32 усиливает
+   существующее отсечение №16 «механизм генерации масс», новых отсечений не порождает).
