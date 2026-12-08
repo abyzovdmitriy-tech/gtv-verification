@@ -74,6 +74,8 @@ python gtv_spectrum_cosmo.py
 
 # аномалия g−2 (дрейф часов двери)
 python gtv_ane.py
+python exam_104_transit_budget.py   # экзамен №104: бюджет транзита связи и (111)-укладка (С154–С156)
+
 
 # выборочный экзамен
 python scripts/exam_H_eff_diagonalization.py   # №29–№30
