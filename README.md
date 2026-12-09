@@ -12,9 +12,7 @@
 
 ГТВ описывает эволюцию Вселенной как дискретную обратимую динамику фазы на графе зацепа с локальной топологией ГЦК-решётки (12 связей на узел). Базовый резонатор — гексагон (19-узловой кластер + 20-й шаг-дверь D_20 к соседу) с тождеством:
 
-```
-1 гексагон ≡ 1 бит ≡ 1 такт
-```
+    1 гексагон ≡ 1 бит ≡ 1 такт
 
 Пространство-время в модели — не фон, а динамическая среда: метрика `d_ij^(n) = a·f(J_ij^(n))` непрерывно порождается фазовыми связями на каждом такте. Гладкий континуум ОТО — макроскопический предел плотной упаковки гексагонов при `L ≫ a`.
 
@@ -50,42 +48,48 @@
 
 ## Структура репозитория
 
-```
-gtv-verification/
-├── README.md                 — этот файл
-├── LICENSE                   — MIT
-├── requirements.txt          — numpy, scipy, sympy, matplotlib
-├── gtv_spectrum_cosmo.py     — спектр фермионов, космология (С62–С143)
-├── gtv_ane.py                — аномалия g−2, дрейф часов двери (С130, №49)
-├── exam_104_transit_budget.py — бюджет транзита связи, (111)-укладка (С154–С156, №104)
-├── exam_105_door_equilibrium.py — равновесие двери D₂₀, субшаг 2¹⁸·λ = 1/12 (С157, №105)
-├── scripts/                  — экзаменационные скрипты (репликация, кристаллография,
-│                               BFS-граница k ≤ 6, сканы)
-├── data/                     — входные данные CODATA/JUNO/DESI (со ссылками)
-└── registry/                 — снимки реестров v1–v53 (changelog сессий)
-```
+    gtv-verification/
+    ├── README.md                 — этот файл
+    ├── LICENSE                   — MIT
+    ├── requirements.txt          — numpy, scipy, sympy, matplotlib
+    ├── gtv_spectrum_cosmo.py     — спектр фермионов, космология (С62–С143)
+    ├── gtv_ane.py                — аномалия g−2, дрейф часов двери (С130, №49)
+    ├── gtv_lattice_dynamics.py   — динамика фазовых связей (якорей), порождение d_ij (С95–С99)
+    ├── gtv_relaxation_check.py   — релаксация по кику (С95); вывод T8d: без запира шаг не сходится
+    ├── kod_rascheta_mass_PMNS_kosmologii_fixed.py — массы фермионов, PMNS, космология (С105–С137)
+    ├── edinyy_kod_verifikacii_GTV_fixed.py — единый прогон всех проверок корпуса одной командой
+    ├── exam_104_transit_budget.py — бюджет транзита связи, (111)-укладка (С154–С156, №104)
+    ├── exam_105_door_equilibrium.py — равновесие двери D₂₀, субшаг 2¹⁸·λ = 1/12 (С157, №105)
+    ├── gtv_spin_orbit_step1.py   — шаг 1 решёточной механики намотки: минимальный оператор
+    │                               на кольце, спектр ε_n = 4sin²(πn/L), устойчивость L = 3/4/6,
+    │                               сверка керн-энергий с С77
+    ├── scripts/                  — экзаменационные скрипты (репликация, кристаллография,
+    │                               BFS-граница k ≤ 6, сканы)
+    ├── data/                     — входные данные CODATA/JUNO/DESI (со ссылками)
+    └── registry/                 — снимки реестров v1–v62 (changelog сессий)
 
 ## Быстрый старт
 
-```bash
-git clone https://github.com/abyzovdmitriy-tech/gtv-verification.git
-cd gtv-verification
-pip install -r requirements.txt
+    git clone https://github.com/abyzovdmitriy-tech/gtv-verification.git
+    cd gtv-verification
+    pip install -r requirements.txt
 
-# спектр фермионов и космология
-python gtv_spectrum_cosmo.py
+    # спектр фермионов и космология
+    python gtv_spectrum_cosmo.py
 
-# аномалия g−2 (дрейф часов двери)
-python gtv_ane.py
+    # аномалия g−2 (дрейф часов двери)
+    python gtv_ane.py
 
-# экзамены свежей линии
-python exam_104_transit_budget.py   # №104: бюджет транзита связи и (111)-укладка (С154–С156)
-python exam_105_door_equilibrium.py # №105: равновесие двери D₂₀ (С157)
+    # экзамены свежей линии
+    python exam_104_transit_budget.py   # №104: бюджет транзита связи и (111)-укладка (С154–С156)
+    python exam_105_door_equilibrium.py # №105: равновесие двери D₂₀ (С157)
 
-# выборочный экзамен
-python scripts/exam_H_eff_diagonalization.py   # №29–№30
-python scripts/exam_z3_transitivity.py         # №47
-```
+    # шаг 1 решёточной механики (оператор намотки, С77, устойчивость L=3/4/6)
+    python gtv_spin_orbit_step1.py
+
+    # выборочный экзамен
+    python scripts/exam_H_eff_diagonalization.py   # №29–№30
+    python scripts/exam_z3_transitivity.py         # №47
 
 ## Таблица сверки экзаменов с корпусом
 
@@ -130,10 +134,8 @@ python scripts/exam_z3_transitivity.py         # №47
 
 ## Как цитировать
 
-```
-Абызов Д. В. Гипотеза тактовой Вселенной: сводный рабочий корпус (v5.7.0).
-github.com/abyzovdmitriy-tech/gtv-verification, 2026.
-```
+    Абызов Д. В. Гипотеза тактовой Вселенной: сводный рабочий корпус (v5.7.0).
+    github.com/abyzovdmitriy-tech/gtv-verification, 2026.
 
 ## Дисклеймер
 
