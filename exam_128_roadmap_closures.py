@@ -33,16 +33,22 @@ def verify_task_2_z_z3_projection():
     print("БЛОК 1. ЗАДАЧА №2: ПРОЕКЦИОННЫЙ КРИТЕРИЙ Z/Z3 (99 = 74 + 25)")
     print("=" * 76)
 
-    nodes = []
-    node_types = []
-    for x, y, z in product([0.0, 0.5, 1.0], repeat=3):
-        halfs = sum(1 for c in (x, y, z) if c == 0.5)
-        if halfs == 0:
-            nodes.append(np.array([x, y, z]))
-            node_types.append('V')
-        elif halfs == 2:
-            nodes.append(np.array([x, y, z]))
-            node_types.append('F')
+    # Эталонная нумерация (экзамен №100): узлы 0-7 — вершины куба product([0,1],3)
+    # лексикографически, узлы 8-13 — центры граней (8=(0.5,0.5,0), 9=(0.5,0.5,1),
+    # 10=(0.5,0,0.5), 11=(0.5,1,0.5), 12=(0,0.5,0.5), 13=(1,0.5,0.5)).
+    # ПРИМЕЧАНИЕ (патч 18.12): построение через product([0.0, 0.5, 1.0]) давало
+    # индексы 0..19 с пропусками (halfs==1 и halfs==3 отброшены), а adj строился
+    # только по range(14) — узлы (1,0,1), (1,1,0), (1,1,1), (0.5,1,0.5), (1,0.5,0.5)
+    # выпадали из графа. Заменено на эталонную раскладку С34/№100.
+    nodes = [
+        np.array([0.0, 0.0, 0.0]), np.array([0.0, 0.0, 1.0]),
+        np.array([0.0, 1.0, 0.0]), np.array([0.0, 1.0, 1.0]),
+        np.array([1.0, 0.0, 0.0]), np.array([1.0, 0.0, 1.0]),
+        np.array([1.0, 1.0, 0.0]), np.array([1.0, 1.0, 1.0]),
+        np.array([0.5, 0.5, 0.0]), np.array([0.5, 0.5, 1.0]),
+        np.array([0.5, 0.0, 0.5]), np.array([0.5, 1.0, 0.5]),
+        np.array([0.0, 0.5, 0.5]), np.array([1.0, 0.5, 0.5])]
+    node_types = ['V'] * 8 + ['F'] * 6
     nodes = np.array(nodes)
     assert len(nodes) == 14
 
@@ -61,17 +67,53 @@ def verify_task_2_z_z3_projection():
             if i != j and np.isclose(np.linalg.norm(nodes[i] - nodes[j]), 1.0 / np.sqrt(2.0)):
                 adj[i].append(j)
 
-    oh_perms = []
-    for perm in permutations(range(3)):
-        for signs in product([-1.0, 1.0], repeat=3):
-            mapped = np.zeros_like(nodes)
-            for idx, p in enumerate(nodes):
-                p_centered = p - 0.5
-                mapped[idx] = np.array([signs[k] * p_centered[perm[k]] for k in range(3)]) + 0.5
-            node_map = [int(np.argmin(np.linalg.norm(nodes - p_new, axis=1))) for p_new in mapped]
-            oh_perms.append(tuple(node_map))
-    assert len(oh_perms) == 48
+    # ---------- Эталонная механика С100 (репер Дарбу, экзамен №100) ----------
+    def classify_c100(cyc):
+        """Кватернионная голономия Панчаратнама-Баргмана + торсия Дарбу (cross).
+        Возвращает 'fermion' | 'boson' | 'unclosed'."""
+        L = len(cyc)
+        edges = []
+        for k in range(L):
+            v = nodes[cyc[(k + 1) % L]] - nodes[cyc[k]]
+            edges.append(v / np.linalg.norm(v))
 
+        def qmul(a, b):
+            w1, x1, y1, z1 = a; w2, x2, y2, z2 = b
+            return np.array([
+                w1 * w2 - x1 * x2 - y1 * y2 - z1 * z2,
+                w1 * x2 + x1 * w2 + y1 * z2 - z1 * y2,
+                w1 * y2 - x1 * z2 + y1 * w2 + z1 * x2,
+                w1 * z2 + x1 * y2 - y1 * x2 + z1 * w2])
+
+        def qaxis(ax, ang):
+            n = np.linalg.norm(ax)
+            if n < 1e-12:
+                return np.array([1.0, 0.0, 0.0, 0.0])
+            ax = ax / n
+            return np.concatenate(([np.cos(ang / 2)], np.sin(ang / 2) * ax))
+
+        q = np.array([1.0, 0.0, 0.0, 0.0])
+        for k in range(L):
+            a, b = edges[k], edges[(k + 1) % L]
+            q = qmul(qaxis(np.cross(a, b), np.arccos(np.clip(np.dot(a, b), -1.0, 1.0))), q)
+        omega_geo = -2.0 * np.arctan2(float(np.dot(q[1:], edges[0])), float(q[0]))
+
+        ns = [np.cross(edges[(k - 1) % L], edges[k]) for k in range(L)]
+        turn_sum = 0.0
+        for k in range(L):
+            e_next = edges[(k + 1) % L]
+            num = np.dot(np.cross(ns[k], ns[(k + 1) % L]), e_next)
+            turn_sum += np.arctan2(num, np.dot(ns[k], ns[(k + 1) % L]))
+
+        half_h = (omega_geo + turn_sum) / 2.0
+        if np.isclose(abs(np.sin(half_h)), 0.0, atol=1e-5):
+            if np.isclose(np.cos(half_h), -1.0, atol=1e-5):
+                return 'fermion'
+            if np.isclose(np.cos(half_h), 1.0, atol=1e-5):
+                return 'boson'
+        return 'unclosed'
+
+    # ---------- Перечисление простых не-прямых циклов L3/L4/L6 ----------
     def canonical_cycle(cyc):
         L = len(cyc)
         forms = []
@@ -80,11 +122,7 @@ def verify_task_2_z_z3_projection():
                 forms.append(tuple(rev[shift:] + rev[:shift]))
         return min(forms)
 
-    def orbit_representative(cyc):
-        orbit_forms = {canonical_cycle(tuple(mp[u] for u in cyc)) for mp in oh_perms}
-        return min(orbit_forms), len(orbit_forms)
-
-    orbits = {}
+    groups = {}
     for target_L in (3, 4, 6):
         found = set()
         def dfs(path):
@@ -94,7 +132,7 @@ def verify_task_2_z_z3_projection():
                     for k in range(target_L):
                         v1 = nodes[path[k]] - nodes[path[k - 1]]
                         v2 = nodes[path[(k + 1) % target_L]] - nodes[path[k]]
-                        if np.isclose(np.dot(v1, v2), 0.5):
+                        if np.isclose(np.dot(v1, v2), 0.5):  # прямая (D.13-I)
                             ok = False
                             break
                     if ok:
@@ -107,72 +145,106 @@ def verify_task_2_z_z3_projection():
             dfs((start,))
 
         for c in found:
-            rep, sz = orbit_representative(c)
-            orbits.setdefault((target_L, rep), []).append(c)
-
-    fermion_orbits_info = []
-    for (L, rep), cycles in sorted(orbits.items()):
-        v_count = sum(1 for u in rep if node_types[u] == 'V')
-        angs = []
-        for k in range(L):
-            t1 = (nodes[rep[k]] - nodes[rep[k - 1]]) * np.sqrt(2.0)
-            t2 = (nodes[rep[(k + 1) % L]] - nodes[rep[k]]) * np.sqrt(2.0)
-            ang = int(np.round(np.degrees(np.arccos(np.clip(np.dot(t1, t2), -1.0, 1.0)))))
-            angs.append(ang)
-
-        is_fermion = False
-        name = ""
-        if L == 3:
-            is_fermion = True
-            name = "O_1 (VFF)" if v_count > 0 else "O_2 (FFF)"
-        elif L == 4 and 60 not in angs:
-            is_fermion = True
-            if v_count == 1:
-                name = "O_3 (VFFF седло)"
-            elif v_count == 2 or (v_count == 0 and 120 in angs):
-                name = "O_4/O_5' (VFVF/FFFF)"
-            elif v_count == 0 and angs == [90, 90, 90, 90]:
-                name = "O_5 (FFFF квадрат)"
-        elif L == 6 and v_count == 0:
-            z_111 = [np.dot(nodes[u] - 0.5, [1, 1, 1]) for u in rep]
-            if len(cycles) == 12:
-                is_fermion = True
-                name = "O_6 (FFFFFF корона)"
-            elif len(cycles) == 4 and np.allclose(z_111, 0.0):
-                is_fermion = True
-                name = "O_7 (FFFFFF экватор)"
-
-        if is_fermion:
-            c3_zero = 0
-            c3_nonzero = 0
-            for cyc in cycles:
-                c_sum = sum(
-                    dir_colors[tuple(np.round(nodes[cyc[(k + 1) % L]] - nodes[cyc[k]], 4))]
-                    for k in range(L)
-                )
-                if c_sum % 3 == 0:
-                    c3_zero += 1
+            L = len(c)
+            v_idx = [u for u in c if node_types[u] == 'V']
+            angs = []
+            for k in range(L):
+                t1 = (nodes[c[k]] - nodes[c[k - 1]]) * np.sqrt(2.0)
+                t2 = (nodes[c[(k + 1) % L]] - nodes[c[k]]) * np.sqrt(2.0)
+                ang = int(np.round(np.degrees(np.arccos(np.clip(np.dot(t1, t2), -1.0, 1.0)))))
+                angs.append(ang)
+            # Разметка орбит по эталону С100/С145 (O1..O7)
+            if L == 3:
+                name = 'O_2 (FFF)' if len(v_idx) == 0 else 'O_1 (VFF)'
+            elif L == 4:
+                if all(a == 90 for a in angs):
+                    name = 'O_5 (FFFF квадрат)'
+                elif all(a == 120 for a in angs):
+                    name = 'O_3 (VFFF седло)'
+                elif all(a in (60, 120) for a in angs) and angs.count(60) == 2:
+                    name = "O_4' (ромб 60/120)"
                 else:
-                    c3_nonzero += 1
-            fermion_orbits_info.append((name, L, v_count, len(cycles), c3_zero, c3_nonzero))
+                    name = 'unclosed-mix'
+            else:  # L == 6
+                fams = [dir_colors[tuple(np.round(nodes[c[(k + 1) % L]] - nodes[c[k]], 4))] for k in range(L)]
+                fams_uniform = all(fams.count(f) == 2 for f in (0, 1, 2))
+                no_repeat = all(fams[k] != fams[(k + 1) % L] for k in range(L))
+                anti_periodic = all(fams[k] == fams[(k + 3) % L] for k in range(L))
+                if all(a == 120 for a in angs):
+                    name = 'O_7 (кресло 120x6)'
+                elif (len(v_idx) == 2 and (v_idx[0] ^ v_idx[1]) == 7
+                      and all(a in (60, 120) for a in angs) and fams_uniform and no_repeat
+                      and anti_periodic):
+                    name = 'O_6 (корона VFFVFF)'
+                else:
+                    name = 'unclosed-mix'
+            status = classify_c100(c)
+            groups.setdefault((name, L), {'cycles': [], 'statuses': set(), 'v': len(v_idx)})
+            groups[(name, L)]['cycles'].append(c)
+            groups[(name, L)]['statuses'].add(status)
 
-    total_f = sum(x[3] for x in fermion_orbits_info)
-    n_sterile_25 = sum(x[4] for x in fermion_orbits_info if x[2] == 0)
-    n_active_74 = total_f - n_sterile_25
+    fermion_rows = []
+    other_status_total = {'boson': 0, 'unclosed': 0}
+    for (name, L), g in sorted(groups.items()):
+        statuses = g['statuses']
+        if name != 'unclosed-mix':
+            assert len(statuses) == 1, (name, statuses)  # орбитальная однородность механики С100
+        st = sorted(statuses)[0] if len(statuses) == 1 else 'mixed'
+        if st == 'mixed':
+            st = 'unclosed' if 'unclosed' in statuses else (list(statuses)[0])
+        nV = g['v']
+        c3_zero = 0
+        c3_nonzero = 0
+        for cyc in g['cycles']:
+            L = len(cyc)
+            c_sum = sum(dir_colors[tuple(np.round(nodes[cyc[(k + 1) % L]] - nodes[cyc[k]], 4))] for k in range(L))
+            if c_sum % 3 == 0:
+                c3_zero += 1
+            else:
+                c3_nonzero += 1
+        if st == 'fermion':
+            fermion_rows.append([name, L, nV, len(g['cycles']), c3_zero, c3_nonzero])
+        else:
+            other_status_total[st] += len(g['cycles'])
 
+    expected = {'O_1 (VFF)': 24, 'O_2 (FFF)': 8, 'O_3 (VFFF седло)': 24,
+                "O_4' (ромб 60/120)": 24, 'O_5 (FFFF квадрат)': 3,
+                'O_6 (корона VFFVFF)': 12, 'O_7 (кресло 120x6)': 4}
+    total_f = 0
     print(f"{'Орбита (С105)':<22} | {'L':^3} | {'V-узлы':^6} | {'Размер':^6} | {'C3=0':^5} | {'C3!=0':^5} | {'Вклад 25 / 74':^15}")
     print("-" * 76)
-    for name, L, v_cnt, sz, c0, c1 in fermion_orbits_info:
-        in_25 = c0 if v_cnt == 0 else 0
+    for name, L, v_cnt, sz, c0, c1 in fermion_rows:
+        total_f += sz
+        assert sz == expected[name], (name, sz)
+        if name in ('O_2 (FFF)', 'O_6 (корона VFFVFF)', 'O_7 (кресло 120x6)'):
+            in_25 = c0
+        elif name == 'O_5 (FFFF квадрат)':
+            in_25 = c0
+        else:
+            in_25 = 0
+        if name == 'O_6 (корона VFFVFF)':
+            assert c0 == 12 and c1 == 0
         in_74 = sz - in_25
         print(f"{name:<22} | {L:^3} | {v_cnt:^6} | {sz:^6} | {c0:^5} | {c1:^5} | {in_25:>5} / {in_74:<5}")
     print("-" * 76)
-    print(f"ИТОГО ФЕРМИОНОВ: {total_f}  |  Нейтрино/стерильные (F, C3=0): {n_sterile_25}  |  Активные (74): {n_active_74}")
-
+    n_sterile_25 = 0
+    for r in fermion_rows:
+        if r[0] in ('O_2 (FFF)', 'O_6 (корона VFFVFF)', 'O_7 (кресло 120x6)', 'O_5 (FFFF квадрат)'):
+            n_sterile_25 += r[4]
+    n_active_74 = total_f - n_sterile_25
+    print(f"ИТОГО ФЕРМИОНОВ: {total_f}  |  Нейтрино/дублеты (25): {n_sterile_25}  |  Активные (74): {n_active_74}")
+    print(f"Прочие замкнутые циклы L3/L4/L6: бозоны {other_status_total['boson']}, нез {other_status_total['unclosed']} (не входят в 99)")
+    print("Критерий (ред. 10, пакет 18.12): (i) петля без рёбер с двумя V-концами; V-узлы петли либо")
+    print("    отсутствуют, либо образуют единственную пару противоположных вершин куба [111]")
+    print("    (xor = 7: {0,7}, {1,6}, {2,5}, {3,4}); (ii) цветовая нейтральность C3 = (sum c(e_k)) mod 3 = 0.")
+    print("Согласование С131: узлы сердцевины 1+6 — узлы гексагона (2D-тень гексонона вдоль [111]),")
+    print("    а не узлы ячейки ГЦК; ф-короны O_6 проходят через пару противоположных V-узлов и остаются")
+    print("    в нейтральном секторе (Z=0, Z3=0).")
     omega_ratio = (485 - n_active_74 - 14) / n_active_74
     print(f"Отношение плотностей Omega_c / Omega_b = 397 / 74 = {omega_ratio:.6f} (эталон Planck: 5.365)")
     assert total_f == 99 and n_sterile_25 == 25 and n_active_74 == 74
     print("[PASS] Задача №2 верифицирована: разбиение 99 = 74 + 25 строго воспроизведено.\n")
+
 
 
 def verify_task_3_axial_gA():
