@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """
+Файл: exam_143_molecular_3d_geometry.py
 Экзамен №143 (gtv-verification):
 Вывод 3D-геометрии молекул (CH4, NH3, H2O, BeH2, BF3),
 торсионного барьера конформаций этана (C2H6) и L/D-хиральности
